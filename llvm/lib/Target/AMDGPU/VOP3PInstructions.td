@@ -1217,6 +1217,16 @@ let SubtargetPredicate = HasFP8Insts, is_gfx940_xdl = 1 in {
   defm V_MFMA_F32_32X32X16_FP8_FP8 : MAIInst<"v_mfma_f32_32x32x16_fp8_fp8", "F32_I64_X16",    int_amdgcn_mfma_f32_32x32x16_fp8_fp8>;
 } // End SubtargetPredicate = HasFP8Insts, is_gfx940_xdl = 1
 
+let SubtargetPredicate = HasFP8Insts in {
+  def : GCNPat<
+    (int_amdgcn_mfma_f32_16x16x32_fp8_fp8_vgprcd i64:$src0, i64:$src1,
+                                                  v4f32:$src2, i32:$cbsz,
+                                                  i32:$abid, i32:$blgp),
+    (V_MFMA_F32_16X16X32_FP8_FP8_vgprcd_e64 $src0, $src1, $src2, $cbsz,
+                                            $abid, $blgp)
+  >;
+}
+
 multiclass SMFMACInst<string OpName, string P, SDPatternOperator node> {
   let Constraints = "$vdst = $src2",
       isConvergent = 1, mayRaiseFPException = 0, ReadsModeReg = 1, is_gfx940_xdl = 1 in {

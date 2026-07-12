@@ -283,6 +283,14 @@ void test_mfma_f32_16x16x32_fp8_fp8(global v4f* out, long a, long b, v4f c)
   *out = __builtin_amdgcn_mfma_f32_16x16x32_fp8_fp8(a, b, c, 0, 0, 0);
 }
 
+// CHECK-GFX942-LABEL: @test_mfma_f32_16x16x32_fp8_fp8_vgprcd
+// CHECK-GFX942: call <4 x float> @llvm.amdgcn.mfma.f32.16x16x32.fp8.fp8.vgprcd(i64 %a, i64 %b, <4 x float> %c, i32 0, i32 0, i32 0)
+void test_mfma_f32_16x16x32_fp8_fp8_vgprcd(global v4f* out, long a, long b,
+                                           v4f c)
+{
+  *out = __builtin_amdgcn_mfma_f32_16x16x32_fp8_fp8_vgprcd(a, b, c, 0, 0, 0);
+}
+
 // CHECK-GFX942-LABEL: @test_mfma_f32_32x32x16_bf8_bf8
 // CHECK-GFX942: call <16 x float> @llvm.amdgcn.mfma.f32.32x32x16.bf8.bf8(i64 %a, i64 %b, <16 x float> %c, i32 0, i32 0, i32 0)
 void test_mfma_f32_32x32x16_bf8_bf8(global v16f* out, long a, long b, v16f c)

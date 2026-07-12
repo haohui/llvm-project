@@ -68,6 +68,14 @@ void test_mfma_f32_16x16x32_fp8_fp8(global v4f* out, long a, long b, v4f c, int 
   *out = __builtin_amdgcn_mfma_f32_16x16x32_fp8_fp8(a, b, c, 0, 0, d); // expected-error{{argument to '__builtin_amdgcn_mfma_f32_16x16x32_fp8_fp8' must be a constant integer}}
 }
 
+void test_mfma_f32_16x16x32_fp8_fp8_vgprcd(global v4f* out, long a, long b,
+                                           v4f c, int d)
+{
+  *out = __builtin_amdgcn_mfma_f32_16x16x32_fp8_fp8_vgprcd(a, b, c, d, 0, 0); // expected-error{{argument to '__builtin_amdgcn_mfma_f32_16x16x32_fp8_fp8_vgprcd' must be a constant integer}}
+  *out = __builtin_amdgcn_mfma_f32_16x16x32_fp8_fp8_vgprcd(a, b, c, 0, d, 0); // expected-error{{argument to '__builtin_amdgcn_mfma_f32_16x16x32_fp8_fp8_vgprcd' must be a constant integer}}
+  *out = __builtin_amdgcn_mfma_f32_16x16x32_fp8_fp8_vgprcd(a, b, c, 0, 0, d); // expected-error{{argument to '__builtin_amdgcn_mfma_f32_16x16x32_fp8_fp8_vgprcd' must be a constant integer}}
+}
+
 void test_mfma_f32_32x32x16_bf8_bf8(global v16f* out, long a, long b, v16f c, int d)
 {
   *out = __builtin_amdgcn_mfma_f32_32x32x16_bf8_bf8(a, b, c, d, 0, 0); // expected-error{{argument to '__builtin_amdgcn_mfma_f32_32x32x16_bf8_bf8' must be a constant integer}}
