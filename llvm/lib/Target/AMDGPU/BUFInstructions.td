@@ -518,6 +518,7 @@ class MUBUF_Load_Pseudo <string opName,
   let lds = isLds;
   let elements = getMUBUFElements<vdata_vt>.ret;
   let VALU = isLds;
+  let hasPostISelHook = 1;
 }
 
 class MUBUF_Offset_Load_Pat <Instruction inst, ValueType load_vt = i32, SDPatternOperator ld = null_frag> : GCNPat <

@@ -17407,15 +17407,44 @@ void SITargetLowering::AddMemOpInit(MachineInstr &MI) const {
   MI.tieOperands(DstIdx, MI.getNumOperands() - 1);
 }
 
-/// Assign the register class depending on the number of
-/// bits set in the writemask
+static bool isDwordx4BufferLoad(const SIInstrInfo *TII, const MachineInstr &MI) {
+  return TII->isMUBUF(MI) && !AMDGPU::getMUBUFTfe(MI.getOpcode()) &&
+         AMDGPU::getMUBUFElements(MI.getOpcode()) == 4;
+}
+
+static void tryPromoteDwordx4BufferLoadToAGPR(MachineInstr &MI,
+                                              MachineRegisterInfo &MRI,
+                                              const SIRegisterInfo *TRI,
+                                              const SIInstrInfo *TII) {
+  if (!isDwordx4BufferLoad(TII, MI))
+    return;
+
+  MachineOperand &Dst = MI.getOperand(0);
+  if (!Dst.isReg() || !Dst.isDef() || !Dst.getReg().isVirtual())
+    return;
+
+  const TargetRegisterClass *DstRC = TRI->getRegClassForReg(MRI, Dst.getReg());
+  if (!DstRC || TRI->isAGPRClass(DstRC))
+    return;
+
+  const TargetRegisterClass *LoadRC = TRI->getEquivalentAGPRClass(DstRC);
+  if (!LoadRC)
+    return;
+
+  MRI.setRegClass(Dst.getReg(), LoadRC);
+}
+
 void SITargetLowering::AdjustInstrPostInstrSelection(MachineInstr &MI,
                                                      SDNode *Node) const {
   const SIInstrInfo *TII = getSubtarget()->getInstrInfo();
+  const SIRegisterInfo *TRI = Subtarget->getRegisterInfo();
 
   MachineFunction *MF = MI.getParent()->getParent();
   MachineRegisterInfo &MRI = MF->getRegInfo();
   SIMachineFunctionInfo *Info = MF->getInfo<SIMachineFunctionInfo>();
+
+  if (Subtarget->hasGFX90AInsts())
+    tryPromoteDwordx4BufferLoadToAGPR(MI, MRI, TRI, TII);
 
   if (TII->isVOP3(MI.getOpcode())) {
     // Make sure constant bus requirements are respected.
@@ -17427,7 +17456,6 @@ void SITargetLowering::AdjustInstrPostInstrSelection(MachineInstr &MI,
     if (!MI.getDesc().operands().empty()) {
       unsigned Opc = MI.getOpcode();
       bool HasAGPRs = Info->mayNeedAGPRs();
-      const SIRegisterInfo *TRI = Subtarget->getRegisterInfo();
       int16_t Src2Idx = AMDGPU::getNamedOperandIdx(Opc, AMDGPU::OpName::src2);
       for (auto I :
            {AMDGPU::getNamedOperandIdx(Opc, AMDGPU::OpName::src0),
