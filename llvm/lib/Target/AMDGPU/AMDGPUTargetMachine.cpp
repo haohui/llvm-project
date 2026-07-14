@@ -609,8 +609,6 @@ extern "C" LLVM_ABI LLVM_EXTERNAL_VISIBILITY void LLVMInitializeAMDGPUTarget() {
   initializeGCNNSAReassignLegacyPass(*PR);
   initializeGCNPreRAOptimizationsLegacyPass(*PR);
   initializeGCNPreRALongBranchRegLegacyPass(*PR);
-  initializeGCNFoldMFMASrc0CopiesPass(*PR);
-  initializeGCNPromoteMFMASrc0AGPRsPass(*PR);
   initializeGCNRewritePartialRegUsesLegacyPass(*PR);
   initializeGCNRegPressurePrinterPass(*PR);
   initializeAMDGPUPreloadKernArgPrologLegacyPass(*PR);
@@ -1611,11 +1609,6 @@ void GCNPassConfig::addOptimizedRegAlloc() {
   if (OptVGPRLiveRange)
     insertPass(&LiveVariablesID, &SIOptimizeVGPRLiveRangeLegacyID);
 
-  if (OptVGPRLiveRange)
-    insertPass(&SIOptimizeVGPRLiveRangeLegacyID, &GCNFoldMFMASrc0CopiesID);
-  else
-    insertPass(&LiveVariablesID, &GCNFoldMFMASrc0CopiesID);
-
   // This must be run immediately after phi elimination and before
   // TwoAddressInstructions, otherwise the processing of the tied operand of
   // SI_ELSE will introduce a copy of the tied operand source after the else.
@@ -1638,8 +1631,6 @@ void GCNPassConfig::addOptimizedRegAlloc() {
   // compilation time, so we only enable it from O2.
   if (TM->getOptLevel() > CodeGenOptLevel::Less)
     insertPass(&MachineSchedulerID, &SIFormMemoryClausesID);
-
-  insertPass(&RegisterCoalescerID, &GCNPromoteMFMASrc0AGPRsID);
 
   TargetPassConfig::addOptimizedRegAlloc();
 }

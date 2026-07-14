@@ -551,12 +551,6 @@ extern char &GCNPreRALongBranchRegID;
 void initializeGCNPreRAOptimizationsLegacyPass(PassRegistry &);
 extern char &GCNPreRAOptimizationsID;
 
-void initializeGCNFoldMFMASrc0CopiesPass(PassRegistry &);
-extern char &GCNFoldMFMASrc0CopiesID;
-
-void initializeGCNPromoteMFMASrc0AGPRsPass(PassRegistry &);
-extern char &GCNPromoteMFMASrc0AGPRsID;
-
 FunctionPass *createAMDGPUSetWavePriorityPass();
 void initializeAMDGPUSetWavePriorityLegacyPass(PassRegistry &);
 
