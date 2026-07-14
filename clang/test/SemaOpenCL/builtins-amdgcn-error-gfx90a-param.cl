@@ -53,6 +53,13 @@ void test_mfma_f32_16x16x16bf16_1k(global v4f* out, v4s a, v4s b, v4f c, int d)
   *out = __builtin_amdgcn_mfma_f32_16x16x16bf16_1k(a, b, c, 0, 0, d); // expected-error{{argument to '__builtin_amdgcn_mfma_f32_16x16x16bf16_1k' must be a constant integer}}
 }
 
+void test_mfma_f32_16x16x16bf16_1k_tied(global v4f* out, v4s a, v4s b, v4f c, int d)
+{
+  *out = __builtin_amdgcn_mfma_f32_16x16x16bf16_1k_tied(a, b, c, d, 0, 0); // expected-error{{argument to '__builtin_amdgcn_mfma_f32_16x16x16bf16_1k_tied' must be a constant integer}}
+  *out = __builtin_amdgcn_mfma_f32_16x16x16bf16_1k_tied(a, b, c, 0, d, 0); // expected-error{{argument to '__builtin_amdgcn_mfma_f32_16x16x16bf16_1k_tied' must be a constant integer}}
+  *out = __builtin_amdgcn_mfma_f32_16x16x16bf16_1k_tied(a, b, c, 0, 0, d); // expected-error{{argument to '__builtin_amdgcn_mfma_f32_16x16x16bf16_1k_tied' must be a constant integer}}
+}
+
 void test_mfma_f64_16x16x4f64(global v4d* out, double a, double b, v4d c, int d)
 {
   *out = __builtin_amdgcn_mfma_f64_16x16x4f64(a, b, c, d, 0, 0); // expected-error{{argument to '__builtin_amdgcn_mfma_f64_16x16x4f64' must be a constant integer}}

@@ -998,13 +998,14 @@ let isAsCheapAsAMove = 1, isReMaterializable = 1 in {
   } // End isMoveImm = 1
 } // End isAsCheapAsAMove = 1, isReMaterializable = 1
 
-class MAIInst<string OpName, VOPProfile P, SDPatternOperator node, bit Scaled = false>
+class MAIInst<string OpName, VOPProfile P, SDPatternOperator node,
+              bit Scaled = false, string BackingPseudo = NAME>
   : VOP3InstBase<OpName, P, node, /*IsVOP2=*/0, Scaled> {
   let SubtargetPredicate = HasMAIInsts;
   Instruction Opcode = !cast<Instruction>(NAME);
   bit is_dgemm = 0;
   bit is_gfx940_xdl = 0;
-  let PseudoInstr = NAME; // FIXME: Why is this not the default
+  let PseudoInstr = BackingPseudo;
 }
 
 // FIXME: Intrinsic should probably not have op_sel operands, we can
@@ -1035,19 +1036,24 @@ class ScaledMAIInst<string OpName, MAIInst BaseInst, SDPatternOperator node> :
 
 multiclass MAIInst<string OpName, string P, SDPatternOperator node = null_frag,
                    bit HasAbid = true,
-                   bit Scaled = false> {
+                   bit Scaled = false,
+                   string BackingPseudo = NAME,
+                   bit ForceTied = false> {
   defvar NoDstOverlap = !cast<VOPProfileMAI>("VOPProfileMAI_" # P).NoDstOverlap;
 
   let isConvergent = 1, mayRaiseFPException = 0, ReadsModeReg = 1 in {
     // FP32 denorm mode is respected, rounding mode is not. Exceptions are not supported.
-    let Constraints = !if(NoDstOverlap, "@earlyclobber $vdst", "") in {
+    let Constraints = !if(ForceTied, "$vdst = $src2",
+                          !if(NoDstOverlap, "@earlyclobber $vdst", "")) in {
       def _e64 : MAIInst<OpName, !cast<VOPProfileMAI>("VOPProfileMAI_" # P),
-                         !if(!or(NoDstOverlap, !eq(node, null_frag)), null_frag, AgprMAIFrag<node, HasAbid, Scaled>), Scaled>,
+                         !if(!or(NoDstOverlap, !eq(node, null_frag)), null_frag, AgprMAIFrag<node, HasAbid, Scaled>),
+                         Scaled, BackingPseudo # "_e64">,
                  MFMATable<0, "AGPR", NAME # "_e64">;
 
       let OtherPredicates = [isGFX90APlus], Mnemonic = OpName in
       def _vgprcd_e64 : MAIInst<OpName # "_vgprcd", !cast<VOPProfileMAI>("VOPProfileMAI_" # P # "_VCD"),
-                                !if(!or(NoDstOverlap, !eq(node, null_frag)), null_frag, VgprMAIFrag<node, HasAbid, Scaled>), Scaled>,
+                                !if(!or(NoDstOverlap, !eq(node, null_frag)), null_frag, VgprMAIFrag<node, HasAbid, Scaled>),
+                                Scaled, BackingPseudo # "_vgprcd_e64">,
                         MFMATable<0, "VGPR", NAME # "_vgprcd_e64", NAME # "_e64">;
     }
 
@@ -1056,12 +1062,14 @@ multiclass MAIInst<string OpName, string P, SDPatternOperator node = null_frag,
           isConvertibleToThreeAddress = NoDstOverlap,
           Mnemonic = OpName in {
         def "_mac_e64" : MAIInst<OpName # "_mac", !cast<VOPProfileMAI>("VOPProfileMAI_" # P),
-                                 !if(!eq(node, null_frag), null_frag, AgprMAIFrag<node, HasAbid, Scaled>), Scaled>,
+                                 !if(!eq(node, null_frag), null_frag, AgprMAIFrag<node, HasAbid, Scaled>),
+                                 Scaled, BackingPseudo # "_mac_e64">,
                          MFMATable<1, "AGPR", NAME # "_e64", NAME # "_mac_e64">;
 
         let OtherPredicates = [isGFX90APlus] in
         def _mac_vgprcd_e64 : MAIInst<OpName # "_mac_vgprcd", !cast<VOPProfileMAI>("VOPProfileMAI_" # P # "_VCD"),
-                                      !if(!eq(node, null_frag), null_frag, VgprMAIFrag<node, HasAbid, Scaled>), Scaled>,
+                                      !if(!eq(node, null_frag), null_frag, VgprMAIFrag<node, HasAbid, Scaled>),
+                                      Scaled, BackingPseudo # "_mac_vgprcd_e64">,
                               MFMATable<1, "VGPR", NAME # "_vgprcd_e64", NAME # "_mac_e64">;
       }
     }
@@ -1188,6 +1196,11 @@ let SubtargetPredicate = isGFX90APlus in {
   defm V_MFMA_F32_4X4X4BF16_1K    : MAIInst<"v_mfma_f32_4x4x4bf16_1k",    "F32_V4I16_X4",   int_amdgcn_mfma_f32_4x4x4bf16_1k>;
   defm V_MFMA_F32_32X32X8BF16_1K  : MAIInst<"v_mfma_f32_32x32x8bf16_1k",  "F32_V4I16_X16",  int_amdgcn_mfma_f32_32x32x8bf16_1k>;
   defm V_MFMA_F32_16X16X16BF16_1K : MAIInst<"v_mfma_f32_16x16x16bf16_1k", "F32_V4I16_X4",   int_amdgcn_mfma_f32_16x16x16bf16_1k>;
+  // Explicitly destructive variant for clients that require tied src2/vdst.
+  defm V_MFMA_F32_16X16X16BF16_1K_TIED : MAIInst<
+    "v_mfma_f32_16x16x16bf16_1k", "F32_V4I16_X4",
+    int_amdgcn_mfma_f32_16x16x16bf16_1k_tied, true, false,
+    "V_MFMA_F32_16X16X16BF16_1K", true>;
   }
 
   let is_dgemm = 1 in {

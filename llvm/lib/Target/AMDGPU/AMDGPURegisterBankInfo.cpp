@@ -5024,6 +5024,7 @@ AMDGPURegisterBankInfo::getInstrMapping(const MachineInstr &MI) const {
     case Intrinsic::amdgcn_mfma_f32_4x4x4bf16_1k:
     case Intrinsic::amdgcn_mfma_f32_32x32x8bf16_1k:
     case Intrinsic::amdgcn_mfma_f32_16x16x16bf16_1k:
+    case Intrinsic::amdgcn_mfma_f32_16x16x16bf16_1k_tied:
     case Intrinsic::amdgcn_mfma_f64_16x16x4f64:
     case Intrinsic::amdgcn_mfma_f64_4x4x4f64:
     case Intrinsic::amdgcn_mfma_i32_16x16x32_i8:

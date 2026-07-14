@@ -210,6 +210,13 @@ void test_mfma_f32_16x16x16bf16_1k(global v4f* out, v4s a, v4s b, v4f c)
   *out = __builtin_amdgcn_mfma_f32_16x16x16bf16_1k(a, b, c, 0, 0, 0);
 }
 
+// CHECK-GFX90A-LABEL: @test_mfma_f32_16x16x16bf16_1k_tied
+// CHECK-GFX90A: call <4 x float> @llvm.amdgcn.mfma.f32.16x16x16bf16.1k.tied(<4 x i16> %a, <4 x i16> %b, <4 x float> %c, i32 0, i32 0, i32 0)
+void test_mfma_f32_16x16x16bf16_1k_tied(global v4f* out, v4s a, v4s b, v4f c)
+{
+  *out = __builtin_amdgcn_mfma_f32_16x16x16bf16_1k_tied(a, b, c, 0, 0, 0);
+}
+
 // CHECK-GFX90A-LABEL: @test_mfma_f64_16x16x4f64
 // CHECK-GFX90A: call <4 x double> @llvm.amdgcn.mfma.f64.16x16x4f64(double %a, double %b, <4 x double> %c, i32 0, i32 0, i32 0)
 void test_mfma_f64_16x16x4f64(global v4d* out, double a, double b, v4d c)
